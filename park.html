@@ -1,0 +1,690 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amusement Park Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE children's game / IDEA building a winter amusement park plot by plot / PICTURE snowy park map at dusk where each passed zone adds a snow-covered ride / COLOUR winter dusk blue, snow white, holiday red, pine green, lamp gold / TYPE Shantell Sans / LAYOUT map left, zone list right; phone stacks */
+:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--panel2:#eef5fd;--ink:#14284a;--muted:#4f6286;--line:#d3e0f0;--a1:#d62f4b;--on-a1:#ffffff;--hot:#f2b33d;--on-hot:#14284a;--good:#1f8a4c;--on-good:#ffffff;--bad:#c42b4a;--goodbg:#e2f4ea;--badbg:#fde6ea;--band:#1d3a72;--on-band:#ffffff;--on-band-muted:#cfe0ff;--title:#ffffff;--nodering:#ffffff;--lockbg:#e3ebf6;--lockink:#5f7398;--cardbg:linear-gradient(#1d3a72,#8fb6e6 70%,#f5f9ff);--gem:#d62f4b;--codec:#d62f4b;--font:'Shantell Sans',Verdana,serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:var(--hw,700);letter-spacing:-.01em}
+p{margin:0 0 .6rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+svg{display:block;max-width:100%}
+.muted{color:var(--muted)}
+.hero{background:var(--band);color:var(--on-band);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(20px,3vw,36px))}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:20px 32px;align-items:end}
+.hero h1{font-size:clamp(36px,5.4vw,58px);color:var(--title)}
+.hero .mod{font-size:1.02rem;margin:.4rem 0 .5rem;color:var(--on-band-muted);font-weight:var(--hw,700)}
+.hero .story{max-width:58ch;margin:0;font-size:1.08rem}
+.panel{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:16px}
+.player{padding:14px 16px}
+.player label{display:block;font-weight:var(--hw,700);margin-bottom:4px}
+.player input,.row input{width:100%;padding:10px 12px;font-size:1.1rem;border:2px solid var(--line);border-radius:10px;background:var(--panel2)}
+.player input:focus,.row input:focus,.num:focus{border-color:var(--a1);outline:none}
+.warn{color:var(--bad);margin:.4rem 0 0}
+.rank{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px}
+.rk-lab{color:var(--muted);margin-right:8px;font-size:.92rem}
+.rk-t strong{font-size:1.15rem}
+.rk-x{font-weight:700;white-space:nowrap}
+.rankbar{height:9px;border-radius:9px;background:var(--panel2);overflow:hidden;margin:6px 0 4px}
+.rankbar span{display:block;height:100%;background:var(--a1)}
+.rk-note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.map{position:relative;min-height:var(--maph,420px);height:100%;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:var(--panel2)}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--nodering);display:grid;place-items:center;font-weight:700;font-size:1.15rem;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.node svg{width:20px;height:20px}
+.node.done{background:var(--good);color:var(--on-good)}
+.node.open{background:var(--hot);color:var(--on-hot)}
+.node.locked{background:var(--lockbg);color:var(--lockink)}
+@media (prefers-reduced-motion:no-preference){.node.open::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--hot);animation:ping 1.8s ease-out infinite;pointer-events:none}@keyframes ping{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.4);opacity:0}}}
+.h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
+.h3{font-size:1.2rem;margin-bottom:8px}
+.stops{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stop{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.stop:hover{border-color:var(--a1)}
+.sn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--panel2);color:var(--muted)}
+.sn svg{width:18px;height:18px}
+.done .sn{background:var(--good);color:var(--on-good)}
+.open .sn{background:var(--hot);color:var(--on-hot)}
+.st{display:flex;flex-direction:column}
+.sname{font-weight:var(--hw,700);font-size:1.08rem;line-height:1.25}
+.sblurb{color:var(--muted);font-size:.95rem;line-height:1.35}
+.sstat{font-size:.92rem;margin-top:3px}
+.locked .stop{border-style:dashed}
+.locked .sname,.locked .sstat{color:var(--muted)}
+.notice{background:var(--badbg);border-left:6px solid var(--bad);padding:10px 14px;border-radius:10px;margin-bottom:14px}
+.resume{background:var(--goodbg);border-left:6px solid var(--good);padding:12px 14px;border-radius:12px;margin-bottom:16px}
+.resume .actions{margin-top:6px}
+.btn{background:var(--a1);color:var(--on-a1);border:none;border-radius:12px;padding:11px 22px;font-weight:700;font-size:1.08rem;min-height:46px}
+.btn2{background:transparent;color:var(--ink);border:2px solid var(--a1);border-radius:12px;padding:9px 18px;font-weight:700;min-height:46px}
+.btn:hover,.btn2:hover{filter:brightness(1.08)}
+.quiet,.linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px;min-height:44px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin-bottom:14px}
+.sechead .h2{margin:0}
+.sechead p{margin:0;color:var(--muted);max-width:62ch}
+.binderband,.saveband{border-top:2px solid var(--line)}
+.binder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.tcard{position:relative;border-radius:14px;padding:8px 8px 10px;background:var(--panel);border:4px solid var(--lc,var(--line));display:flex;flex-direction:column;gap:6px}
+.tcard.lv0{--lc:#8f99ab}
+.tcard.lv1{--lc:#3d8bff;box-shadow:0 0 0 3px rgba(61,139,255,.25)}
+.tcard.lv2{--lc:#a35bff;box-shadow:0 0 16px rgba(163,91,255,.5)}
+.tcard.lv3{--lc:#f2b705;box-shadow:0 0 20px rgba(242,183,5,.6)}
+.tc-name{font-weight:700;font-size:.98rem;line-height:1.15;display:block;min-height:2.3em}
+.tc-art{border-radius:9px;background:var(--cardbg);aspect-ratio:1/1;position:relative;overflow:hidden}
+.tc-art svg{width:100%;height:100%}
+.tc-mid{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.tc-lv{font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--lc);color:#121212}
+.lv1 .tc-lv,.lv2 .tc-lv{color:#fff}
+.tc-stars{display:flex;gap:1px}
+.tc-stars svg{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:1.5}
+.tc-stars svg.on{fill:var(--lc);stroke:var(--lc)}
+.tc-skill{font-size:.85rem;color:var(--muted);line-height:1.25;margin:0}
+.tc-xp{height:7px;border-radius:9px;background:var(--panel2);overflow:hidden}
+.tc-xp span{display:block;height:100%;background:var(--lc)}
+.tc-next{font-size:.8rem;color:var(--muted);margin:0;line-height:1.3}
+.tcard.locked{border-style:dashed;border-color:var(--line)}
+.tcard.locked .tc-art{display:grid;place-items:center;font-size:3.2rem;font-weight:700;color:var(--muted);background:var(--panel2)}
+.lv3 .tc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 45%,rgba(255,236,140,.35) 52%,transparent 66%);background-size:260% 100%;background-position:50% 0}
+@media (prefers-reduced-motion:no-preference){.lv3 .tc-art::after{animation:holo 3.2s linear infinite}@keyframes holo{0%{background-position:130% 0}100%{background-position:-130% 0}}}
+.qwrap{max-width:800px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.qstop{font-weight:var(--hw,700);font-size:1.25rem;margin:0 0 6px}
+.gems{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.gems svg{width:28px;height:28px}
+.gems.big svg{width:38px;height:38px}
+.gems.big{margin:4px 0 14px}
+.gems path{stroke-width:2}
+.g-pend path{fill:none;stroke:var(--line)}
+.g-now path{fill:none;stroke:var(--hot);stroke-width:2.6}
+.g-ok path{fill:var(--gem);stroke:var(--gem)}
+.g-ok1 path{fill:var(--gem);fill-opacity:.45;stroke:var(--gem)}
+.g-miss path{fill:none;stroke:var(--bad);stroke-dasharray:3 2}
+.qcard{padding:clamp(16px,3vw,28px)}
+.qnum{color:var(--muted);margin:0 0 6px}
+.prompt{font-size:1.3rem;line-height:1.45;margin-bottom:10px}
+.prompt p{margin:0 0 .4rem}
+.eq{font-size:1.7rem;line-height:2.3;margin:4px 0 8px}
+.qfig{margin:6px 0 12px;max-width:480px}
+.qfig svg{width:100%;height:auto}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15;font-size:.92em}
+.fr>span{display:block;padding:0 .15em;text-align:center}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+.mx{display:inline-flex;align-items:center;gap:.08em;vertical-align:middle}
+.num{width:7.2rem;padding:5px 8px;font-size:1.35rem;border:2px solid var(--line);border-radius:10px;background:var(--panel2);text-align:center;vertical-align:middle;line-height:1.3}
+.fr .num{width:4rem;padding:2px 4px;margin:3px 0}
+.num.sm{width:4.6rem;font-size:1.2rem}
+.num.right{border-color:var(--good)}
+.num.wrong{border-color:var(--bad)}
+.answers{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:6px 0 4px;font-size:1.2rem}
+.frans{font-size:1.6rem}
+.tip{font-size:.92rem;color:var(--muted);margin:.3rem 0 0}
+.field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.unit{color:var(--muted)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.choices.row3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
+.choice{padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-size:1.2rem;text-align:left;min-height:54px;line-height:1.35}
+.row3 .choice{text-align:center;font-size:1.9rem;font-weight:700;padding:6px}
+.choice:hover:not(:disabled){border-color:var(--a1)}
+.choice:disabled{cursor:default}
+.choice.right{border-color:var(--good);background:var(--goodbg);opacity:1}
+.choice.wrong{border-color:var(--bad);border-style:dashed;opacity:.65}
+.choice svg{max-width:150px;margin:0 auto}
+.fb:empty{display:none}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;border-left:6px solid var(--line);background:var(--panel2);font-size:1.08rem}
+.fb.good{border-color:var(--good);background:var(--goodbg)}
+.fb.bad{border-color:var(--bad);background:var(--badbg)}
+.fb .btn{margin-top:10px;display:block}
+.rv{color:var(--good);font-weight:700}
+.hint{margin-top:12px;padding:12px 14px;border:2px dashed var(--hot);border-radius:12px}
+table.conv{border-collapse:collapse;font-size:1.25rem;line-height:1.4;display:inline-table;vertical-align:middle}
+table.conv th,table.conv td{border:2px solid var(--line);padding:4px 16px;text-align:center}
+table.conv th{background:var(--panel2)}
+.resgrid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}
+.res-card .tc-name{font-size:1.15rem}
+.lvup{text-align:center;font-weight:700;font-size:1.3rem;color:var(--hot);margin-top:12px}
+@media (prefers-reduced-motion:no-preference){.lvup{animation:pop .5s ease-out}.res-card .tcard{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}}
+.h1s{font-size:clamp(32px,4.4vw,48px);margin-bottom:6px;color:var(--title2,var(--ink))}
+.score{font-size:1.45rem;margin:0}
+.reward{background:var(--panel2);border:2px solid var(--a1);border-radius:14px;padding:14px 16px;margin:14px 0}
+.reward h3{font-size:1.3rem;margin-bottom:6px}
+.reward p:last-child{margin:0}
+.report{padding:14px 16px;margin-top:20px}
+.report dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;margin:0}
+.report dt{color:var(--muted);font-size:.9rem}
+.report dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.code{font-size:clamp(28px,4vw,40px);letter-spacing:.1em;font-weight:700;color:var(--codec);background:var(--panel2);display:inline-block;padding:4px 14px;border-radius:12px;margin:.2rem 0 .5rem;white-space:nowrap}
+.savegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 10rem;width:auto;letter-spacing:.1em;text-transform:uppercase}
+.msg{margin:.5rem 0 0}
+.msg.good{color:var(--good)}
+.msg.bad{color:var(--bad)}
+.codein.num{width:12rem;font-size:2rem;letter-spacing:.3em;flex:none}
+.gate h2{font-size:1.6rem;margin-bottom:8px}
+.gateboard{margin:14px 0}
+@media (max-width:1000px){.binder{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.hero-in,.mapgrid,.resgrid,.savegrid{grid-template-columns:minmax(0,1fr)}.res-card{max-width:260px}.report dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.map{min-height:var(--maphs,320px)}.prompt{font-size:1.15rem}.eq{font-size:1.4rem}.choices{grid-template-columns:minmax(0,1fr)}.choices.row3{grid-template-columns:repeat(3,minmax(0,1fr))}.binder{grid-template-columns:repeat(2,minmax(0,1fr))}.node{width:40px;height:40px;margin:-20px 0 0 -20px;font-size:1rem}}
+
+.hero{border-bottom:14px solid #d62f4b;border-image:repeating-linear-gradient(45deg,#d62f4b 0 16px,#fff 16px 32px) 14;background:radial-gradient(circle at 10% 30%,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 60% 70%,#fff 1px,transparent 2px),radial-gradient(circle at 85% 20%,#fff 1.5px,transparent 2.5px),#1d3a72;background-size:140px 110px,190px 150px,230px 170px}
+</style>
+</head><body style="margin:0"><main id="app"><p style="padding:24px">Loading…</p></main>
+<script>
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const N=n=>Number(n).toLocaleString('en-US');
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const MX=(w,n,d)=>`<span class="mx">${w}${F(n,d)}</span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function MC(right,wrongs){const w=[];wrongs.forEach(x=>{if(x!==right&&!w.includes(x))w.push(x);});const ch=shuffle([right,...w.slice(0,3)]);return {mc:ch,a:ch.indexOf(right)};}
+function CMP(x,y){return {mc:['&lt;','=','&gt;'],a:x<y?0:x===y?1:2,row3:true};}
+function showFrac(n,d){if(n<d)return F(n,d);const w=Math.floor(n/d),r=n%d;return (r?MX(w,r,d):String(w))+` (or ${F(n,d)})`;}
+function seeded(s){return ()=>(s=s*16807%2147483647)/2147483647;}
+const r1=v=>Math.round(v*10)/10;
+function curve(p){let d=`M${r1(p[0][0])},${r1(p[0][1])}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;d+=` C${r1(p1[0]+(p2[0]-p0[0])/6)},${r1(p1[1]+(p2[1]-p0[1])/6)} ${r1(p2[0]-(p3[0]-p1[0])/6)},${r1(p2[1]-(p3[1]-p1[1])/6)} ${r1(p2[0])},${r1(p2[1])}`;}return d;}
+const STARP='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z';
+
+function rectFig(L,Wd,lt,wt,fill){
+  const s=Math.min(250/L,140/Wd),w=r1(L*s),h=r1(Wd*s),x=r1((340-w)/2+10),y=r1((200-h)/2+14);
+  return `<svg viewBox="0 0 360 230" role="img" aria-label="Rectangle, length ${lt}, width ${wt}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill||'#ffe08a'}" stroke="#1c2340" stroke-width="3" rx="2"/><text x="${r1(x+w/2)}" y="${r1(y-10)}" text-anchor="middle" font-size="18" fill="currentColor">${lt}</text><text x="${r1(x-10)}" y="${r1(y+h/2+6)}" text-anchor="end" font-size="18" fill="currentColor">${wt}</text></svg>`;
+}
+const pv=n=>String(n).split('').map((d,i,a)=>+d*Math.pow(10,a.length-1-i)).filter(v=>v>0);
+function am(wts,top,side,inside,note){
+  const tot=wts.reduce((a,v)=>a+v,0);let ws=wts.map(v=>Math.max(64,v/tot*250));const sc=Math.min(1,270/ws.reduce((a,v)=>a+v,0));ws=ws.map(w=>w*sc);
+  const sum=ws.reduce((a,v)=>a+v,0);let x=(380-sum)/2+14;const x0=x,cols=['#ffd36b','#8fd3ff','#ff9fc4','#a8e6a1'];
+  let s=`<svg viewBox="0 0 380 ${note?190:160}" role="img" aria-label="Area model">`;
+  ws.forEach((w,i)=>{s+=`<rect x="${r1(x)}" y="40" width="${r1(w)}" height="96" fill="${cols[i]}" stroke="#1c2340" stroke-width="3"/><text x="${r1(x+w/2)}" y="30" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">${top[i]}</text><text x="${r1(x+w/2)}" y="96" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2340">${inside[i]}</text>`;x+=w;});
+  s+=`<text x="${r1(x0-10)}" y="95" text-anchor="end" font-size="19" font-weight="700" fill="currentColor">${side}</text>`;
+  if(note)s+=`<text x="190" y="170" text-anchor="middle" font-size="16" fill="currentColor">${note}</text>`;
+  return s+'</svg>';
+}
+const mulFig=(a,b)=>{const p=pv(a);return am(p,p.map(N),b,p.map(()=>'?'),'Find each part, then add the parts.');};
+const divFig=(d,b)=>{const p=pv(d/b);return am(p,p.map(()=>'?'),b,p.map(v=>N(v*b)),`Total area ${N(d)}. Find each side length, then add.`);};
+const mulHint=(a,b)=>{const p=pv(a);return p.length>1?`Use the area model: ${p.map(v=>`(${N(v)} × ${b})`).join(' + ')}.`:`${N(a)} is ${a/Math.pow(10,String(a).length-1)} ${['ones','tens','hundreds'][String(a).length-1]}. Multiply by ${b}.`;};
+const mulWhy=(a,b)=>{const p=pv(a);return p.length>1?`${p.map(v=>N(v*b)).join(' + ')} = ${N(a*b)}.`:`${N(a)} × ${b} = ${N(a*b)}.`;};
+const divHint=(d,b)=>{const p=pv(d/b);return p.length>1?`Use the area model: ${N(d)} = ${p.map(v=>N(v*b)).join(' + ')}. Divide each part by ${b}.`:`${N(d)} is ${d/10} tens. ${d/10} tens ÷ ${b} = ? tens.`;};
+const divWhy=(d,b)=>{const p=pv(d/b);return p.length>1?`${p.map(v=>`${N(v*b)} ÷ ${b} = ${v}`).join(', ')}. ${p.join(' + ')} = ${d/b}.`:`${b} × ${d/b} = ${N(d)}.`;};
+const TREE=(x,y,h)=>`<g transform="translate(${x},${y}) scale(${r1(h/100)})"><rect x="-5" y="-12" width="10" height="14" fill="#6b4a2f"/><path d="M0 -100 L26 -56 H-26Z M0 -76 L34 -30 H-34Z M0 -52 L42 -8 H-42Z" fill="#2f6b4f"/><path d="M0 -100 L11 -81 L5 -84 L0 -80 L-5 -84 L-11 -81Z M0 -76 L14 -57 L6 -60 L0 -56 L-6 -60 L-14 -57Z M0 -52 L17 -35 L8 -38 L0 -34 L-8 -38 L-17 -35Z M-42 -8 Q0 -14 42 -8 L38 -13 Q0 -19 -38 -13Z" fill="#fff"/></g>`;
+const factorsOf=n=>{const f=[];for(let i=1;i<=n;i++)if(n%i===0)f.push(i);return f;};
+const isPrime=n=>n>1&&factorsOf(n).length===2;
+window.GAME={
+  key:'em2-g4m2-park',
+  title:'Amusement Park Builder',
+  module:'Module 2 review · Place Value Concepts for Multiplication and Division',
+  story:'Winter has come to Number Park, and you are the chief builder. Every zone you finish builds a new ride. Build all five and open the gates for the Grand Opening!',
+  stopWord:'zone',stopsWord:'zones',pathTitle:'Building zones',cardsTitle:'Your ride cards',
+  ranks:['New builder','Ride helper','Crew leader','Park engineer','Head designer','Park tycoon'],
+  praise:['Built it!','Nailed it!','Right on!','Great building!','Ticket earned!'],
+  passTitle:'Ride built!',endTitle:'Grand Opening!',
+  pos:[[.12,.82],[.3,.6],[.5,.84],[.7,.6],[.89,.82],[.5,.35]],
+  stops:[
+    {name:'Zone 1: Ferris Wheel',short:'Zone 1',blurb:'Multiply tens and ones by a one-digit number.',card:{name:'Ferris Wheel',skill:'Multiply by one-digit numbers'},
+     reward:'<h3>The Ferris Wheel is up!</h3><p>Look at your park map. The first ride is spinning.</p>',
+     gen(n){
+      const t=n%6;
+      if(t===0){const a=R(2,9)*10,b=R(2,9);return {p:'Multiply.',fig:mulFig(a,b),eq:`${a} × ${b} = [[0]]`,f:[{a:a*b}],hint:`${a} is ${a/10} tens. ${a/10} tens × ${b} = ? tens.`,why:`${a/10} × ${b} = ${a/10*b}, so ${a} × ${b} = ${a*b}.`};}
+      if(t===1){let a=R(11,49);if(a%10===0)a++;const b=R(2,4);return {p:'Multiply.',fig:mulFig(a,b),eq:`${a} × ${b} = [[0]]`,f:[{a:a*b}],hint:mulHint(a,b),why:mulWhy(a,b)};}
+      if(t===2){let a=R(51,99);if(a%10===0)a++;const b=R(3,9);return {p:'Multiply.',fig:mulFig(a,b),eq:`${a} × ${b} = [[0]]`,f:[{a:a*b}],hint:mulHint(a,b),why:mulWhy(a,b)};}
+      if(t===3){let a=R(21,89);if(a%10===0)a++;const T=a-a%10,O=a%10,b=R(3,9);return {p:`Use the area model to find ${a} × ${b}.`,fig:mulFig(a,b),eq:`(${T} × ${b}) + (${O} × ${b}) = [[0]] + [[1]] = [[2]]`,f:[{a:T*b,lab:`${T} × ${b}`},{a:O*b,lab:`${O} × ${b}`},{a:a*b,lab:'total'}],hint:`Find each part: ${T} × ${b} and ${O} × ${b}. Then add.`,why:`${T*b} + ${O*b} = ${a*b}.`};}
+      if(t===4){let c=R(12,48);if(c%10===0)c++;const s=R(3,8);return {p:`Each Ferris wheel cabin holds ${s} people. The wheel has ${c} cabins. How many people can ride at one time?`,fig:mulFig(c,s),f:[{a:c*s,unit:'people'}],hint:mulHint(c,s),why:mulWhy(c,s)};}
+      const pr=R(3,9);let k=R(12,35);if(k%10===0)k++;return {p:`A bag of popcorn costs $${pr}. The park orders ${k} bags for the crew. How many dollars is that?`,fig:mulFig(k,pr),f:[{a:pr*k,unit:'dollars'}],hint:mulHint(k,pr),why:mulWhy(k,pr)};
+    }},
+    {name:'Zone 2: Carousel',short:'Zone 2',blurb:'Divide tens and ones by a one-digit number.',card:{name:'Carousel',skill:'Divide by one-digit numbers'},
+     reward:'<h3>The Carousel is turning!</h3><p>Horses up, music on. Your second ride is ready.</p>',
+     gen(n){
+      const t=n%6;const qq=(lo,hi)=>{let q=R(lo,hi);if(q%10===0&&q>10)q++;return q;};
+      const D=(d,b,o)=>Object.assign({fig:divFig(d,b),hint:divHint(d,b),why:divWhy(d,b)},o);
+      if(t===0){const b=R(2,9),q=R(2,9)*10;return D(b*q,b,{p:'Divide.',eq:`${b*q} ÷ ${b} = [[0]]`,f:[{a:q}]});}
+      if(t===1){const b=R(2,6),q=qq(11,30);return D(b*q,b,{p:'Divide.',eq:`${b*q} ÷ ${b} = [[0]]`,f:[{a:q}]});}
+      if(t===2){const b=R(3,9),q=qq(11,24);return D(b*q,b,{p:'Divide.',eq:`${b*q} ÷ ${b} = [[0]]`,f:[{a:q}]});}
+      if(t===3){const b=R(3,6),q=qq(11,25);return D(b*q,b,{p:`The crew shares ${b*q} ride tickets equally among ${b} workers. How many tickets does each worker get?`,f:[{a:q,unit:'tickets'}]});}
+      if(t===4){const g=R(4,9),q=qq(11,16);return D(g*q,g,{p:`${g*q} riders wait in line. They split into groups of ${g}. How many groups are there?`,f:[{a:q,unit:'groups'}]});}
+      const b=R(3,9),q=qq(12,30);return D(b*q,b,{p:'Find the missing factor.',eq:`${b} × [[0]] = ${b*q}`,f:[{a:q}]});
+    }},
+    {name:'Zone 3: Bumper Cars',short:'Zone 3',blurb:'Area and perimeter of rectangles.',card:{name:'Bumper Cars',skill:'Area and perimeter'},
+     reward:'<h3>Bumper Cars are open!</h3><p>The floor is measured and the cars are bumping.</p>',
+     gen(n){
+      const t=n%6;
+      if(t===0){const L=R(6,15),W=R(3,Math.min(9,L-1));return {p:'Find the area of the bumper car floor.',fig:rectFig(L,W,`${L} ft`,`${W} ft`),f:[{a:L*W,unit:'square feet'}],hint:'Area = length × width.',why:`${L} × ${W} = ${L*W} square feet.`};}
+      if(t===1){const L=R(6,18),W=R(3,Math.min(10,L-1));return {p:'A fence goes around the bumper car floor. Find the perimeter.',fig:rectFig(L,W,`${L} m`,`${W} m`),f:[{a:2*(L+W),unit:'meters'}],hint:'Perimeter = add all four sides, or 2 × (length + width).',why:`${L} + ${W} + ${L} + ${W} = ${2*(L+W)} meters.`};}
+      if(t===2){const L=R(6,14),W=R(3,Math.min(9,L-1));return {p:`The area is ${L*W} square feet. The width is ${W} feet. What is the length?`,fig:rectFig(L,W,'? ft',`${W} ft`),f:[{a:L,unit:'feet'}],hint:`${W} × ? = ${L*W}.`,why:`${L*W} ÷ ${W} = ${L} feet.`};}
+      if(t===3){const L=R(6,16),W=R(3,Math.min(9,L-1));return {p:`The perimeter is ${2*(L+W)} meters. The width is ${W} meters. What is the length?`,fig:rectFig(L,W,'? m',`${W} m`),f:[{a:L,unit:'meters'}],hint:`Two widths are ${2*W}. Take that away from ${2*(L+W)}, then split what is left in half.`,why:`${2*(L+W)} − ${2*W} = ${2*L}. ${2*L} ÷ 2 = ${L} meters.`};}
+      if(t===4){const s=R(4,12);return {p:`The ticket booth floor is a square with ${s}-foot sides. Find its area and perimeter.`,fig:rectFig(s,s,`${s} ft`,`${s} ft`,'#8fd3ff'),f:[{a:s*s,lab:'Area',unit:'sq ft'},{a:4*s,lab:'Perimeter',unit:'ft'}],hint:`Area: ${s} × ${s}. Perimeter: 4 × ${s}.`,why:`Area = ${s*s} square feet. Perimeter = ${4*s} feet.`};}
+      const A=pick([24,36,48,40,30]);const prs=[];for(let a=1;a*a<A;a++)if(A%a===0&&a>1)prs.push([A/a,a]);const ch=prs.slice(0,3),best=ch.reduce((m,p)=>p[0]+p[1]>m[0]+m[1]?p:m);
+      return {p:`Each plan below has an area of ${A} square feet. Which plan needs the longest fence (greatest perimeter)?`,...MC(`${best[0]} ft by ${best[1]} ft`,ch.filter(p=>p!==best).map(p=>`${p[0]} ft by ${p[1]} ft`)),hint:'Find the perimeter of each: 2 × (length + width).',why:`${best[0]} by ${best[1]} has a perimeter of ${2*(best[0]+best[1])} feet. Long, skinny rectangles have bigger perimeters.`};
+    }},
+    {name:'Zone 4: Roller Coaster',short:'Zone 4',blurb:'Factors, multiples, prime and composite.',card:{name:'Roller Coaster',skill:'Factors and multiples'},
+     reward:'<h3>The Roller Coaster is finished!</h3><p>Click, click, click... WHOOSH! Your biggest ride is ready.</p>',
+     gen(n){
+      const t=n%6;
+      if(t===0){const v=pick([24,36,48,40,30,42,56,60,72,54,45,28,32]),fs=factorsOf(v).filter(x=>x>1&&x<v&&x<=12),f=pick(fs),nf=shuffle([2,3,4,5,6,7,8,9,10,11,12].filter(x=>v%x!==0));return {p:`Which number is a factor of ${v}?`,...MC(String(f),nf.map(String)),hint:`A factor divides ${v} with no remainder.`,why:`${f} × ${v/f} = ${v}.`};}
+      if(t===1){const v=Math.random()<.5?pick([7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]):pick([9,15,21,25,27,33,35,39,49,51,57,63,65,69,77,81,85,87,91,93,95]);const pr=isPrime(v);return {p:`Is ${v} prime or composite?`,mc:['Prime','Composite'],a:pr?0:1,hint:'A prime number has exactly 2 factors: 1 and itself.',why:pr?`${v} has only 2 factors, 1 and ${v}, so it is prime.`:`${v} has more than 2 factors (for example ${factorsOf(v)[1]} × ${v/factorsOf(v)[1]}), so it is composite.`};}
+      if(t===2){const a=R(3,9),b=R(3,12);return {p:'Find the missing factor.',fig:divFig(a*b,a),eq:`${a} × [[0]] = ${a*b}`,f:[{a:b}],hint:b>10?divHint(a*b,a):`${a*b} ÷ ${a} = ?`,why:`${a} × ${b} = ${a*b}.`};}
+      if(t===3){const k=R(3,9),m=k*R(3,11),ws=[m+1,m-1,m+2,k*R(3,11)+1,k*R(3,11)-1].filter(x=>x%k!==0);return {p:`Which number is a multiple of ${k}?`,...MC(String(m),shuffle(ws).map(String)),hint:`Skip-count by ${k}, or check which number divides by ${k} with no remainder.`,why:`${k} × ${m/k} = ${m}.`};}
+      if(t===4){const v=pick([12,16,18,20,24,28,30,32,36,40,42,45,48]),fs=factorsOf(v),pairs=Math.ceil(fs.length/2);return {p:`How many factor pairs does ${v} have?`,f:[{a:pairs,unit:'factor pairs'}],hint:`Start with 1 × ${v}, then 2 × ?, 3 × ?... Stop when the pairs repeat.`,why:`${fs.slice(0,pairs).map(f=>`${f} × ${v/f}`).join(', ')}. That is ${pairs} pairs.`};}
+      const v=pick([12,18,20,28,30,16,24]),fs=factorsOf(v),mid=fs.filter(x=>x>1&&x<v),nf=[5,7,9,11].find(x=>v%x!==0);
+      const drop=pick(mid),wrong1=fs.filter(x=>x!==drop),wrong2=fs.concat([nf]).sort((a,b)=>a-b),wrong3=fs.filter(x=>x<=Math.sqrt(v));
+      return {p:`Which list shows <strong>all</strong> the factors of ${v}?`,...MC(fs.join(', '),[wrong1.join(', '),wrong2.join(', '),wrong3.join(', ')]),mcWide:true,hint:'List factor pairs. Each pair gives you two factors.',why:`The factors of ${v} are ${fs.join(', ')}.`};
+    }},
+    {name:'Zone 5: Drop Tower',short:'Zone 5',blurb:'Patterns, comparisons, and length units.',card:{name:'Drop Tower',skill:'Patterns and measurement'},
+     reward:'<h3>The Drop Tower is ready!</h3><p>Every ride is built. Head to the front gate for the Grand Opening.</p>',
+     gen(n){
+      const t=n%6;
+      if(t===0){const k=R(3,9),s=R(1,12);return {p:`The rule is <strong>add ${k}</strong>. The first number is ${s}. What is the 6th number?`,eq:`${s}, ${s+k}, ${s+2*k}, ___, ___, [[0]]`,f:[{a:s+5*k}],hint:`Keep adding ${k}.`,why:`${s}, ${s+k}, ${s+2*k}, ${s+3*k}, ${s+4*k}, ${s+5*k}.`};}
+      if(t===1){const k=R(2,9);let s=R(1,12);while(s%k===0)s++;const seq=[0,1,2,3,4].map(j=>s+j*k).join(', ');const right=k%2?'The numbers go odd, even, odd, even.':s%2?'Every number is odd.':'Every number is even.';
+        return {p:`The rule is <strong>add ${k}</strong>, starting at ${s}: ${seq}, ... Which is true about the pattern?`,...MC(right,['Every number is odd.','Every number is even.','The numbers go odd, even, odd, even.',`Every number is a multiple of ${k}.`]),hint:`Look at each number. Is it odd or even?`,why:`${k%2?`Adding an odd number switches between odd and even.`:`Adding an even number keeps odd numbers odd and even numbers even.`}`};}
+      if(t===2){let h=R(11,19);if(h%10===0)h++;const m=R(3,6);return {p:`The Drop Tower is ${m} times as tall as the ${h}-foot carousel. How tall is the Drop Tower?`,fig:mulFig(h,m),f:[{a:h*m,unit:'feet'}],hint:mulHint(h,m),why:mulWhy(h,m).replace(/\.$/,' feet.')};}
+      if(t===3){const h=R(8,15),m=R(3,6);return {p:`The Drop Tower is ${h*m} feet tall. The carousel is ${h} feet tall. How many feet taller is the Drop Tower?`,f:[{a:h*m-h,unit:'feet'}],hint:'“How many feet taller” means subtract.',why:`${h*m} − ${h} = ${h*m-h} feet.`};}
+      if(t===4){if(Math.random()<.5){const f=R(2,9);return {p:'Convert.',eq:`${f} ft = [[0]] in`,f:[{a:f*12}],hint:'1 foot = 12 inches.',why:`${f} × 12 = ${f*12} inches.`};}const y=R(2,9);return {p:'Convert.',eq:`${y} yd = [[0]] ft`,f:[{a:y*3}],hint:'1 yard = 3 feet.',why:`${y} × 3 = ${y*3} feet.`};}
+      const f=R(2,8),i=R(1,11);return {p:'Convert.',eq:`${f} ft ${i} in = [[0]] in`,f:[{a:f*12+i}],hint:`${f} ft = ${f*12} in. Then add ${i} in.`,why:`${f*12} + ${i} = ${f*12+i} inches.`};
+    }},
+    {name:'Grand Opening Gate',short:'the Grand Opening',blurb:'Mixed final round to open the park.',card:{name:'Golden Ticket',skill:'All of Module 2'},gen(){return {p:'',f:[{a:0}]};}}
+  ],
+  ending:'<h3>The gates are open!</h3><p>Crowds pour into Number Park. Every ride runs because you did the math. Keep playing zones to level up your ride cards.</p>',
+  scene(W,H,pts,st){
+    const sc=Math.min(1,W/680,H/420),hz=H*.26;
+    let s=`<defs><linearGradient id="wsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a72"/><stop offset="1" stop-color="#8fb6e6"/></linearGradient><pattern id="cane" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="6" height="12" fill="#d62f4b"/><rect x="6" width="6" height="12" fill="#fff"/></pattern></defs>`;
+    s+=`<rect width="${W}" height="${r1(hz+20)}" fill="url(#wsk)"/>`;
+    s+=`<path d="M0 ${r1(hz)} L${r1(W*.12)} ${r1(hz*.45)} L${r1(W*.22)} ${r1(hz*.8)} L${r1(W*.36)} ${r1(hz*.3)} L${r1(W*.5)} ${r1(hz*.85)} L${r1(W*.66)} ${r1(hz*.4)} L${r1(W*.8)} ${r1(hz*.75)} L${r1(W*.92)} ${r1(hz*.35)} L${W} ${r1(hz*.6)} V${r1(hz+20)} H0Z" fill="#b9cfee"/>`;
+    s+=`<path d="M${r1(W*.36)} ${r1(hz*.3)} l${r1(W*.03)} ${r1(hz*.2)} l-${r1(W*.015)} -4 l-${r1(W*.015)} 6 l-${r1(W*.015)} -5 l-${r1(W*.015)} 3Z M${r1(W*.92)} ${r1(hz*.35)} l${r1(W*.025)} ${r1(hz*.16)} l-${r1(W*.025)} -4 l-${r1(W*.025)} 4Z" fill="#fff"/>`;
+    s+=`<rect y="${r1(hz)}" width="${W}" height="${r1(H-hz)}" fill="#f5f9ff"/>`;
+    const rnd=seeded(7);
+    for(let k=0;k<14;k++)s+=`<ellipse cx="${r1(rnd()*W)}" cy="${r1(hz+20+rnd()*(H-hz))}" rx="${r1(40+rnd()*60)}" ry="${r1(6+rnd()*6)}" fill="#e2ecf9"/>`;
+    const d=curve(pts);
+    s+=`<path d="${d}" fill="none" stroke="#b9cde6" stroke-width="${r1(30*sc+10)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#dbe7f5" stroke-width="${r1(30*sc+2)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>`;
+    const near=(x,y,r)=>pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<r);
+    let placed=0;for(let k=0;k<60&&placed<11;k++){const x=rnd()*W,y=hz+12+rnd()*(H-hz-20);if(near(x,y,95*sc+30)||near(x,y+40,95*sc+30))continue;placed++;s+=TREE(r1(x),r1(y),r1((40+rnd()*30)*Math.max(sc,.6)));}
+    pts.forEach((p,i)=>{
+      const z=r1(96*sc+22),x=r1(p[0]-z/2),y=r1(p[1]-z-12);
+      if(i===5){const w=r1(150*sc+46),hh=r1(70*sc+32),gx=r1(p[0]-w/2),gy=r1(p[1]-hh-18),op=st[5].s==='done';
+        s+=`<rect x="${gx}" y="${gy+12}" width="14" height="${hh}" fill="url(#cane)" stroke="#a51f37" stroke-width="1.5"/><rect x="${r1(gx+w-14)}" y="${gy+12}" width="14" height="${hh}" fill="url(#cane)" stroke="#a51f37" stroke-width="1.5"/>`;
+        s+=`<path d="M${gx-6} ${gy+16} Q${r1(p[0])} ${r1(gy-24)} ${r1(gx+w+6)} ${gy+16}" fill="none" stroke="#2f6b4f" stroke-width="12" stroke-linecap="round"/><path d="M${gx-6} ${gy+12} Q${r1(p[0])} ${r1(gy-28)} ${r1(gx+w+6)} ${gy+12}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>`;
+        for(let k=0;k<=8;k++){const t=k/8,bx=(1-t)*(1-t)*(gx-6)+2*(1-t)*t*p[0]+t*t*(gx+w+6),by=(1-t)*(1-t)*(gy+16)+2*(1-t)*t*(gy-24)+t*t*(gy+16);s+=`<circle cx="${r1(bx)}" cy="${r1(by+5)}" r="3.2" fill="${['#ffd84a','#ff6b8a','#7fe0ff'][k%3]}"/>`;}
+        s+=`<rect x="${r1(p[0]-64)}" y="${r1(gy-10)}" width="128" height="28" rx="7" fill="${op?'#1f8a4c':'#14284a'}" stroke="#fff" stroke-width="2"/><path d="M${r1(p[0]-60)} ${r1(gy-10)} q30 -6 60 -2 q30 -4 60 2 v3 h-120z" fill="#fff"/><text x="${r1(p[0])}" y="${r1(gy+9)}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${op?'OPEN!':'COMING SOON'}</text>`;return;}
+      if(st[i].s==='done')s+=`<g transform="translate(${x},${y}) scale(${r1(z)/100})">${GAME.icon(i)}</g>`;
+      else s+=`<rect x="${x}" y="${r1(y+z*.35)}" width="${z}" height="${r1(z*.6)}" rx="6" fill="#fff" stroke="#9db7d9" stroke-width="2" stroke-dasharray="6 5"/><path d="M${r1(p[0]-9)} ${r1(y+z*.86)} L${r1(p[0])} ${r1(y+z*.48)} L${r1(p[0]+9)} ${r1(y+z*.86)}Z" fill="#ff8a1f"/><path d="M${r1(p[0]-5)} ${r1(y+z*.66)} h10" stroke="#fff" stroke-width="3"/><path d="M${r1(p[0]-4)} ${r1(y+z*.51)} q4 -4 8 0" fill="#fff"/>`;
+    });
+    const sn=seeded(21);for(let k=0;k<90;k++)s+=`<circle cx="${r1(sn()*W)}" cy="${r1(sn()*H)}" r="${r1(1+sn()*2.2)}" fill="#fff" opacity="${r1(.55+sn()*.45)}"/>`;
+    return s;
+  },
+  icon(i){
+    const G0='<path d="M0 88 Q22 80 48 86 T100 83 V100 H0Z" fill="#fff"/><path d="M0 92 Q30 88 60 92 T100 91" fill="none" stroke="#cfe0f5" stroke-width="2"/>';
+    const flakes=(n,sd)=>{const r=seeded(sd);let o='';for(let k=0;k<n;k++)o+=`<circle cx="${r1(r()*100)}" cy="${r1(r()*70)}" r="${r1(.8+r()*1.4)}" fill="#fff" opacity=".9"/>`;return o;};
+    const LC=['#ffd84a','#ff6b8a','#7fe0ff'];
+    if(i===0){let s=flakes(10,1)+G0+'<path d="M50 46 L27 89 M50 46 L73 89 M36 72 H64" stroke="#5a6b8c" stroke-width="5" stroke-linecap="round" fill="none"/>';
+      s+='<circle cx="50" cy="46" r="34" fill="none" stroke="#9cc3ee" stroke-width="4.5"/><circle cx="50" cy="46" r="27" fill="none" stroke="#6f9bd1" stroke-width="2"/>';
+      for(let k=0;k<12;k++){const a=k*Math.PI/6;s+=`<line x1="50" y1="46" x2="${r1(50+Math.cos(a)*34)}" y2="${r1(46+Math.sin(a)*34)}" stroke="#6f9bd1" stroke-width="1.5"/>`;}
+      for(let k=0;k<16;k++){const a=k*Math.PI/8+.2;s+=`<circle cx="${r1(50+Math.cos(a)*34)}" cy="${r1(46+Math.sin(a)*34)}" r="2.2" fill="${LC[k%3]}"/>`;}
+      for(let k=0;k<8;k++){const a=k*Math.PI/4,gx=r1(50+Math.cos(a)*34),gy=r1(46+Math.sin(a)*34);s+=`<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy+4}" stroke="#14284a" stroke-width="1.5"/><rect x="${gx-7}" y="${gy+4}" width="14" height="11" rx="4" fill="${['#d62f4b','#2f6b4f','#f2b33d','#3d7bd6'][k%4]}"/><rect x="${gx-4.5}" y="${gy+6.5}" width="9" height="4" rx="1.5" fill="#fff6c9"/><path d="M${gx-8} ${gy+5} q8 -5 16 0 v-2 q-8 -4 -16 0z" fill="#fff"/>`;}
+      return s+'<path d="M33 15 Q50 8 67 15" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="50" cy="46" r="6" fill="#14284a"/><circle cx="50" cy="44" r="3" fill="#fff"/>';}
+    if(i===1){let s=flakes(8,2)+G0+'<rect x="10" y="74" width="80" height="11" rx="3" fill="#2b4f8a"/><path d="M10 75 q10 -4 20 0 t20 0 t20 0 t20 0 v-3 h-80z" fill="#fff"/>';
+      [[22,58],[38,64],[62,56],[78,63]].forEach(([x,hy],k)=>{s+=`<line x1="${x}" y1="44" x2="${x}" y2="74" stroke="#e6b84a" stroke-width="2.5"/><g transform="translate(${x},${hy})"><ellipse cx="0" cy="0" rx="8" ry="4.5" fill="#fff" stroke="#9db7d9" stroke-width="1"/><path d="M5 -2 l5 -6 l2 3 l-3 5z" fill="#fff" stroke="#9db7d9" stroke-width="1"/><rect x="-3" y="-5" width="6" height="3" rx="1" fill="${['#d62f4b','#2f6b4f','#3d7bd6','#f2b33d'][k]}"/><path d="M-5 3 l-2 6 M-1 4 l0 6 M3 4 l1 6" stroke="#9db7d9" stroke-width="1.6"/></g>`;});
+      for(let k=0;k<6;k++){const x0=8+k*14,x1=x0+14;s+=`<path d="M50 12 L${x0} 44 L${x1} 44Z" fill="${k%2?'#fff':'#d62f4b'}"/>`;}
+      s+='<path d="M50 12 L33 25 q8 -2 17 -6 q9 4 17 6z" fill="#fff"/><path d="M8 44 h84 v5 q-5.25 5 -10.5 0 q-5.25 5 -10.5 0 q-5.25 5 -10.5 0 q-5.25 5 -10.5 0 q-5.25 5 -10.5 0 q-5.25 5 -10.5 0 q-5.25 5 -10.5 0 q-5.25 5 -10.5 0z" fill="#d62f4b"/><path d="M8 44 h84" stroke="#fff" stroke-width="2.5"/>';
+      [14,26,40,58,72,86].forEach((x,k)=>{s+=`<path d="M${x} 50 l2 ${6+k%3*2} l2 -${6+k%3*2}z" fill="#bfe3ff"/>`;});
+      [12,22,32,42,52,62,72,82,90].forEach((x,k)=>{s+=`<circle cx="${x}" cy="47" r="1.8" fill="${LC[k%3]}"/>`;});
+      return s+'<path d="M50 3 l2 5 5 .4 -4 3.2 1.4 5 -4.4 -2.8 -4.4 2.8 1.4 -5 -4 -3.2 5 -.4z" fill="#f2b33d"/>';}
+    if(i===2){let s=flakes(12,3)+'<line x1="0" y1="10" x2="100" y2="10" stroke="#5a6b8c" stroke-width="2"/><line x1="0" y1="14" x2="100" y2="14" stroke="#5a6b8c" stroke-width="1" opacity=".6"/>';
+      s+='<ellipse cx="50" cy="84" rx="48" ry="13" fill="#bfe3ff"/><path d="M20 82 l10 -2 M62 88 l12 -2 M44 92 l6 -1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+      s+='<line x1="62" y1="12" x2="62" y2="46" stroke="#14284a" stroke-width="2.5"/><path d="M62 12 l-3 -4 l3 1 l2 -4 l0 5 l3 -1z" fill="#ffd84a"/>';
+      s+='<ellipse cx="50" cy="76" rx="40" ry="8" fill="#1b2a44"/><path d="M14 72 Q14 50 34 48 H66 Q86 50 86 72Z" fill="#d62f4b"/><path d="M58 48 Q76 42 78 58 L66 60Z" fill="#a51f37"/><path d="M18 62 Q30 56 44 60 L42 66 Q28 64 18 68Z" fill="#fff"/><path d="M14 70 H86" stroke="#ffd0d8" stroke-width="2"/>';
+      s+='<circle cx="52" cy="40" r="8" fill="#f3c9a8"/><path d="M43 38 Q52 26 61 38Z" fill="#2f6b4f"/><path d="M43 38 h18" stroke="#fff" stroke-width="3"/><circle cx="52" cy="28" r="3.5" fill="#fff"/><path d="M46 47 q6 3 12 0 l2 6 h-4" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round"/>';
+      return s+'<circle cx="18" cy="64" r="3.5" fill="#fff6a8"/><circle cx="18" cy="64" r="6" fill="#fff6a8" opacity=".35"/>';}
+    if(i===3){let s=flakes(10,4)+TREE(14,86,30)+TREE(88,86,26)+G0;
+      [[20,64],[34,40],[50,66],[66,44],[82,70]].forEach(([x,y])=>{s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="88" stroke="#7d8db0" stroke-width="2.5"/><line x1="${x-5}" y1="${(y+88)/2}" x2="${x+5}" y2="${(y+88)/2+8}" stroke="#7d8db0" stroke-width="1.2"/>`;});
+      const tr='M4 70 C14 34 28 30 36 42 S52 72 62 46 S84 54 96 74';
+      s+=`<path d="${tr}" fill="none" stroke="#d62f4b" stroke-width="7"/><path d="${tr}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M22 41 Q30 33 38 41 M58 50 Q64 43 70 49" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+      s+='<g transform="translate(26,30) rotate(-24)"><rect x="-12" y="-4" width="24" height="10" rx="4" fill="#3d7bd6"/><circle cx="-5" cy="-7" r="3.5" fill="#f3c9a8"/><path d="M-9 -8 q4 -7 8 0z" fill="#d62f4b"/><circle cx="-5" cy="-13" r="2" fill="#fff"/><circle cx="5" cy="-7" r="3.5" fill="#f3c9a8"/><path d="M1 -8 q4 -7 8 0z" fill="#2f6b4f"/><circle cx="5" cy="-13" r="2" fill="#fff"/><circle cx="-6" cy="7" r="2.5" fill="#14284a"/><circle cx="6" cy="7" r="2.5" fill="#14284a"/></g>';
+      return s;}
+    if(i===4){let s=flakes(10,5)+G0+'<rect x="43" y="14" width="14" height="76" fill="#5a6b8c"/>';
+      for(let y=18;y<86;y+=8)s+=`<path d="M43 ${y} L57 ${y+8} M57 ${y} L43 ${y+8}" stroke="#7d8db0" stroke-width="1.2"/>`;
+      for(let y=20,k=0;y<86;y+=9,k++)s+=`<circle cx="${k%2?55:45}" cy="${y}" r="1.8" fill="${LC[k%3]}"/>`;
+      s+='<rect x="38" y="8" width="24" height="9" rx="2" fill="#d62f4b"/><path d="M37 9 q6 -6 13 -3 q7 -3 13 3 v2 h-26z" fill="#fff"/>';
+      [40,44,48,52,56,60].forEach((x,k)=>{s+=`<path d="M${x} 17 l1.5 ${5+k%2*3} l1.5 -${5+k%2*3}z" fill="#bfe3ff"/>`;});
+      s+='<line x1="50" y1="8" x2="50" y2="0" stroke="#14284a" stroke-width="1.5"/><path d="M50 0 h9 l-3 2.5 3 2.5 h-9z" fill="#f2b33d"/>';
+      s+='<rect x="24" y="48" width="52" height="11" rx="4" fill="#f2b33d"/><path d="M24 49 q13 -4 26 0 t26 0 v-1 h-52z" fill="#fff"/>';
+      [29,37,45,55,63,71].forEach((x,k)=>{s+=`<circle cx="${x}" cy="45" r="3" fill="#f3c9a8"/><path d="M${x-3} 44 q3 -5 6 0z" fill="${['#d62f4b','#2f6b4f','#3d7bd6'][k%3]}"/><path d="M${x-1} 59 v7 M${x+1} 59 v7" stroke="#14284a" stroke-width="1.6"/>`;});
+      return s;}
+    let s=flakes(14,6)+'<g transform="rotate(-8 50 52)"><path d="M8 30 h84 v13 a8 8 0 0 0 0 18 v13 h-84 v-13 a8 8 0 0 0 0-18z" fill="#ffc83d" stroke="#c98a00" stroke-width="3"/><line x1="70" y1="32" x2="70" y2="72" stroke="#c98a00" stroke-width="2" stroke-dasharray="4 3"/>';
+    s+='<g transform="translate(38,52)">';for(let k=0;k<6;k++)s+=`<g transform="rotate(${k*60})"><line x1="0" y1="0" x2="0" y2="-16" stroke="#3d7bd6" stroke-width="3" stroke-linecap="round"/><path d="M0 -10 l-5 -4 M0 -10 l5 -4" stroke="#3d7bd6" stroke-width="2.2" stroke-linecap="round"/></g>`;
+    return s+'<circle r="3.5" fill="#fff" stroke="#3d7bd6" stroke-width="2"/></g><text x="81" y="56" text-anchor="middle" font-size="9" font-weight="700" fill="#7a5200" transform="rotate(90 81 53)">ADMIT ONE</text><path d="M10 31 q20 -6 40 -1 q20 -5 40 1 v3 h-80z" fill="#fff"/></g>';
+  }
+};
+
+{
+const G=window.GAME;
+const ROUND=6,PASS=5,MAXXP=48;
+const LV=[{n:'Common',x:1},{n:'Rare',x:20},{n:'Epic',x:34},{n:'Legendary',x:48}];
+const RANKX=[1,40,100,170,240];
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let storageOK=false;
+try{localStorage.setItem(G.key+'-t','1');storageOK=localStorage.getItem(G.key+'-t')==='1';localStorage.removeItem(G.key+'-t');}catch(e){storageOK=false;}
+/* Google Sites embed code runs on a throwaway googleusercontent.com address, so anything saved there is gone after a reload. */
+if(/googleusercontent\.com$|(^|\.)sites\.google\.com$/.test(location.hostname))storageOK=false;
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(G.key+'-'+k)||'null');return v==null?d:v;}catch(e){return d;}};
+/* Google account saving: when the page is served by the teacher's Apps Script web app, progress is stored in the teacher's Google Sheet. */
+const RUN=(window.google&&window.google.script&&window.google.script.run)||null;
+let CLOUD=false,cloudEmail='',cloudTimer=null,cloudState='';
+const sv=(k,v)=>{try{localStorage.setItem(G.key+'-'+k,JSON.stringify(v));}catch(e){}if(CLOUD&&k!=='runs')queueCloud();};
+function cloudStatus(t){cloudState=t;const el=document.getElementById('cloudst');if(el)el.textContent=t;}
+function queueCloud(){clearTimeout(cloudTimer);cloudStatus('Saving…');cloudTimer=setTimeout(()=>{RUN.withSuccessHandler(()=>cloudStatus('Saved to your Google account')).withFailureHandler(()=>{cloudStatus('Couldn\u2019t save. Check the internet, then play again.');}).saveProgress(G.title,JSON.stringify({name:player,xp:DB.cloud||[0,0,0,0,0,0],gate:!!GATES.cloud}));},700);}
+let player=ld('name','');
+const DB=ld('xp',{}),GATES=ld('gates',{}),RUNS=ld('runs',{});
+const nk=()=>CLOUD?'cloud':String(player).trim().toLowerCase().replace(/\s+/g,' ');
+const xpOf=i=>((DB[nk()]||[])[i])||0;
+const lvOf=x=>{let L=-1;LV.forEach((l,j)=>{if(x>=l.x)L=j;});return L;};
+const passed=i=>xpOf(i)>0;
+const unlocked=i=>i===0||passed(i-1);
+const IDX=[0,1,2,3,4,5];
+const totalXP=()=>IDX.reduce((a,i)=>a+xpOf(i),0);
+const rankOf=t=>{let r=0;RANKX.forEach((x,j)=>{if(t>=x)r=j+1;});return r;};
+const STAR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STARP}"/></svg>`;
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GEM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4.5 6L12 21.5 2.5 9z" stroke-linejoin="round"/></svg>';
+
+/* ---------- save code ---------- */
+const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const MAXV=Math.pow(49,6);
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+function toB(n,len){let o='';for(let i=0;i<len;i++){o=ALPH[n%31]+o;n=Math.floor(n/31);}return o;}
+function fromB(s){let n=0;for(const c of s){const d=ALPH.indexOf(c);if(d<0)return -1;n=n*31+d;}return n;}
+function makeCode(){const k=nk(),a=DB[k]||[];let v=0;for(let i=5;i>=0;i--)v=v*49+Math.min(MAXXP,a[i]||0);const w=(v+fnv(G.key+':'+k)%MAXV)%MAXV;const c=toB(w,7)+toB(fnv(k+'|'+w)%961,2);return c.slice(0,3)+'-'+c.slice(3,6)+'-'+c.slice(6);}
+function readCode(code){const k=nk();const c=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==9)return null;const w=fromB(c.slice(0,7)),chk=fromB(c.slice(7));if(w<0||chk<0||w>=MAXV||chk!==fnv(k+'|'+w)%961)return null;let v=(w-fnv(G.key+':'+k)%MAXV+MAXV)%MAXV;const out=[];for(let i=0;i<6;i++){out.push(v%49);v=Math.floor(v/49);}return out;}
+
+/* ---------- home ---------- */
+let mapRO=null,S=null;
+function home(msg){
+  S=null;
+  app.innerHTML=`
+  <header class="band hero"><div class="wrap hero-in">
+    <div class="hero-t"><h1>${G.title}</h1><p class="mod">${G.module}</p><p class="story">${G.story}</p></div>
+    <div class="player panel">
+      <label for="pname">Your name</label>
+      <input id="pname" maxlength="30" autocomplete="off" value="${esc(player)}" placeholder="Type your name">
+      <p class="warn" id="pwarn" hidden>Type your name first, then pick ${/^[aeiou]/.test(G.stopWord)?'an':'a'} ${G.stopWord}.</p>
+      <div id="rank"></div>
+    </div>
+  </div></header>
+  <section class="band mapband"><div class="wrap">
+    ${msg?`<p class="notice">${msg}</p>`:''}
+    <div id="resume"></div>
+    <div class="mapgrid">
+      <div class="map" id="map"><svg id="mapsvg" aria-hidden="true"></svg><div id="nodes"></div></div>
+      <div><h2 class="h2">${G.pathTitle}</h2><ol class="stops" id="stops"></ol></div>
+    </div>
+  </div></section>
+  ${G.board?'<section class="band boardband"><div class="wrap" id="board"></div></section>':''}
+  <section class="band binderband"><div class="wrap">
+    <div class="sechead"><h2 class="h2">${G.cardsTitle}</h2><p>Pass ${/^[aeiou]/.test(G.stopWord)?'an':'a'} ${G.stopWord} to earn its card. Play it again to bank more XP and level the card up: Common, Rare, Epic, Legendary.</p></div>
+    <div class="binder" id="binder"></div>
+  </div></section>
+  ${storageOK?'':'<section class="band saveband"><div class="wrap" id="save"></div></section>'}`;
+  const pn=document.getElementById('pname');
+  pn.addEventListener('input',()=>{player=pn.value.trim();sv('name',player);document.getElementById('pwarn').hidden=true;refresh();});
+  app.removeEventListener('click',homeClick);app.addEventListener('click',homeClick);
+  if(mapRO)mapRO.disconnect();
+  if(window.ResizeObserver){mapRO=new ResizeObserver(()=>drawMap());mapRO.observe(document.getElementById('map'));}
+  refresh();
+  window.scrollTo(0,0);
+}
+function homeClick(e){
+  if(S)return;
+  const b=e.target.closest('[data-go]');
+  if(b){go(+b.dataset.go);return;}
+  if(e.target.closest('#resumeGo')){startStop(RUNS[nk()].i,true);return;}
+  if(e.target.closest('#resumeNew')){const i=RUNS[nk()].i;delete RUNS[nk()];sv('runs',RUNS);startStop(i);return;}
+  if(e.target.closest('#usecode'))useCode();
+}
+function go(i){
+  if(!player){const w=document.getElementById('pwarn');w.hidden=false;const pn=document.getElementById('pname');pn.focus();pn.scrollIntoView({block:'center'});return;}
+  if(!unlocked(i)){home(`${G.stops[i].name} is still locked. Pass ${G.stops[i-1].short} first.`);return;}
+  startStop(i);
+}
+function refresh(){renderRank();renderResume();renderStops();renderNodes();drawMap();if(G.board)document.getElementById('board').innerHTML=G.board(IDX.map(passed));renderBinder();renderSave();}
+function renderRank(){
+  const el=document.getElementById('rank');if(!el)return;
+  const cs=CLOUD?`<p class="rk-note">Signed in as ${esc(cloudEmail)}. <span id="cloudst">${cloudState||'Progress saves to your Google account.'}</span></p>`:'';
+  if(!player){el.innerHTML=cs||'<p class="rk-note">Your name keeps your cards and saves your progress.</p>';return;}
+  const t=totalXP(),r=rankOf(t),nx=RANKX[r];
+  const lo=r?RANKX[r-1]:0,pct=nx?Math.round((t-lo)/(nx-lo)*100):100;
+  el.innerHTML=`<div class="rank"><div class="rk-t"><span class="rk-lab">Rank</span><strong>${G.ranks[r]}</strong></div><div class="rk-x">${t} XP</div></div><div class="rankbar"><span style="width:${pct}%"></span></div><p class="rk-note">${nx?`${nx-t} XP to ${G.ranks[r+1]}`:'Top rank reached!'}</p>${cs}`;
+}
+function renderResume(){
+  const el=document.getElementById('resume');const r=player?RUNS[nk()]:null;
+  el.innerHTML=r&&G.stops[r.i]&&r.res.length<ROUND?`<div class="resume"><p>You stopped partway through <strong>${G.stops[r.i].name}</strong>, on question ${r.res.length+1} of ${ROUND}.</p><div class="actions"><button class="btn" id="resumeGo">Keep going</button><button class="btn2" id="resumeNew">Start that ${G.stopWord} over</button></div></div>`:'';
+}
+function stat(i){return !unlocked(i)?'locked':passed(i)?'done':'open';}
+function renderStops(){
+  document.getElementById('stops').innerHTML=G.stops.map((s,i)=>{
+    const st=stat(i),x=xpOf(i),L=lvOf(x);
+    const line=st==='locked'?`Locked. Pass ${G.stops[i-1].short} to open it.`:L>=0?`Passed. ${LV[L].n} card, ${x} XP.`:'Open. Ready to play!';
+    return `<li class="${st}"><button class="stop" data-go="${i}"${st==='locked'?' aria-disabled="true"':''}><span class="sn">${st==='locked'?LOCK:st==='done'?CHECK:i+1}</span><span class="st"><span class="sname">${s.name}</span><span class="sblurb">${s.blurb}</span><span class="sstat">${line}</span></span></button></li>`;}).join('');
+}
+function renderNodes(){
+  document.getElementById('nodes').innerHTML=G.pos.map((p,i)=>{const st=stat(i);return `<button class="node ${st}" data-go="${i}" style="left:${p[0]*100}%;top:${p[1]*100}%" aria-label="${esc(G.stops[i].name)}, ${st==='locked'?'locked':st==='done'?'passed':'open'}">${st==='locked'?LOCK:st==='done'?CHECK:i+1}</button>`;}).join('');
+}
+function drawMap(){
+  const el=document.getElementById('map');if(!el)return;
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const pts=G.pos.map(p=>[p[0]*W,p[1]*H]);
+  const st=IDX.map(i=>({s:stat(i),lv:lvOf(xpOf(i))}));
+  const svg=document.getElementById('mapsvg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  try{svg.innerHTML=G.scene(W,H,pts,st);}catch(e){svg.innerHTML='';}
+}
+function cardHTML(i){
+  const c=G.stops[i].card,x=xpOf(i),L=lvOf(x);
+  if(L<0)return `<div class="tcard locked"><div class="tc-top"><span class="tc-name">${c.name}</span></div><div class="tc-art" aria-hidden="true">?</div><p class="tc-skill">${c.skill}</p><p class="tc-next">Pass ${G.stops[i].short} to earn it.</p></div>`;
+  const nx=LV[L+1],pct=nx?Math.round((x-LV[L].x)/(nx.x-LV[L].x)*100):100;
+  return `<div class="tcard lv${L}"><div class="tc-top"><span class="tc-name">${c.name}</span></div><div class="tc-art"><svg viewBox="0 0 100 100" aria-hidden="true">${G.icon(i)}</svg></div><div class="tc-mid"><span class="tc-lv">${LV[L].n}</span><span class="tc-stars" aria-label="${L+1} of 4 stars">${[0,1,2,3].map(j=>STAR.replace('<svg',`<svg class="${j<=L?'on':''}"`)).join('')}</span></div><p class="tc-skill">${c.skill}</p><div class="tc-xp"><span style="width:${pct}%"></span></div><p class="tc-next">${nx?`${x} XP. ${nx.x-x} more to ${nx.n}.`:`${x} XP. Top level!`}</p></div>`;
+}
+function renderBinder(){document.getElementById('binder').innerHTML=IDX.map(cardHTML).join('');}
+function renderSave(){
+  const el=document.getElementById('save');if(!el)return;const has=player&&IDX.some(passed);
+  el.innerHTML=`<div class="savegrid">
+    <div><h2 class="h2">Save code</h2>${has?`<p>Your save code, ${esc(player)}:</p><p class="code">${makeCode()}</p><p>Write it down. It brings back your ${G.stopsWord} and cards on any computer.</p>`:`<p>Pass your first ${G.stopWord} to get a save code.</p>`}${storageOK?'<p class="muted">This computer also saves your progress by itself, under your name.</p>':'<p class="warn">This page can’t remember your progress after you leave. Write down your save code, and type it here each time you come back.</p>'}</div>
+    <div><h3 class="h3">Coming back on another computer?</h3><p>Type your name at the top, spelled the same way. Then type your save code here.</p><div class="row"><input id="codein" maxlength="13" autocomplete="off" placeholder="ABC-DEF-GHJ" aria-label="Save code"><button class="btn2" id="usecode">Load my progress</button></div><p class="msg" id="codemsg" role="status" aria-live="polite"></p></div>
+  </div>`;
+  document.getElementById('codein').addEventListener('keydown',e=>{if(e.key==='Enter')useCode();});
+}
+function useCode(){
+  const m=document.getElementById('codemsg'),inp=document.getElementById('codein');
+  if(!player){m.className='msg bad';m.textContent='Type your name at the top first.';document.getElementById('pname').focus();return;}
+  const got=readCode(inp.value);
+  if(!got){m.className='msg bad';m.textContent=`That code doesn’t match the name “${player}”. Check the spelling of your name and the code.`;return;}
+  const k=nk();DB[k]=IDX.map(i=>Math.max(got[i],(DB[k]||[])[i]||0));sv('xp',DB);
+  refresh();const m2=document.getElementById('codemsg');m2.className='msg good';m2.textContent=`Welcome back, ${player}! Your progress is loaded.`;
+}
+
+/* ---------- rounds ---------- */
+function makeRound(i){
+  const qs=[],seen=new Set();
+  const plan=i<5?null:shuffle([0,1,2,3,4,R(0,4)]);
+  for(let n=0;n<ROUND;n++){
+    let q,t=0;
+    do{q=i<5?G.stops[i].gen(n):G.stops[plan[n]].gen(R(0,5));t++;}while(seen.has(q.p+(q.eq||'')+(q.fig||''))&&t<15);
+    seen.add(q.p+(q.eq||'')+(q.fig||''));qs.push(q);
+  }
+  return qs;
+}
+function saveRun(){if(!S)return;RUNS[nk()]={i:S.i,qs:S.qs,res:S.res};sv('runs',RUNS);}
+function startStop(i,resume){
+  app.removeEventListener('click',homeClick);
+  if(mapRO){mapRO.disconnect();mapRO=null;}
+  const r=resume?RUNS[nk()]:null;
+  if(!r&&i===5&&G.gate&&!GATES[nk()]){gate();return;}
+  S=r?{i:r.i,qs:r.qs,res:r.res}:{i,qs:makeRound(i),res:[]};
+  saveRun();showQ();
+}
+function gems(){return S.qs.map((q,j)=>{const r=S.res[j];const c=r?(r.ok?(r.xp===2?'g-ok':'g-ok1'):'g-miss'):j===S.res.length?'g-now':'g-pend';return `<li class="${c}">${GEM}</li>`;}).join('');}
+function inp(q,j){const f=q.f[j];return `<input class="num ans-in" data-k="${j}" inputmode="${f.t==='dec'?'decimal':'numeric'}" autocomplete="off" aria-label="${esc(f.lab||'answer box '+(j+1))}">`;}
+function fmtA(f){return f.t==='dec'?String(f.a):N(f.a);}
+function reveal(q){
+  if(q.show)return q.show;
+  if(q.mc)return q.mc[q.a];
+  if(q.fr)return showFrac(q.fr.n,q.fr.d);
+  const fill=s=>String(s).replace(/\[\[(\d+)\]\]/g,(m,j)=>`<b class="rv">${fmtA(q.f[+j])}</b>`);
+  if(q.eq&&/\[\[/.test(q.eq))return fill(q.eq);
+  return q.f.map(f=>`${f.lab?f.lab+' ':''}<b class="rv">${fmtA(f)}</b>${f.unit?' '+f.unit:''}`).join(', ');
+}
+function showQ(){
+  const q=S.qs[S.res.length],st=G.stops[S.i];
+  S.tries=0;S.hint=false;S.lock=false;
+  const placed=new Set();
+  const tok=s=>String(s||'').replace(/\[\[(\d+)\]\]/g,(m,j)=>{placed.add(+j);return inp(q,+j);});
+  const p=tok(q.p),eq=tok(q.eq);
+  let extra='';
+  if(q.fr)extra=`<div class="answers frans"><span class="lab">Answer:</span>${q.fr.w?'<input class="num sm ans-in" data-k="w" inputmode="numeric" autocomplete="off" aria-label="whole number (leave blank if none)" placeholder="whole">':''}<span class="fr"><span><input class="num ans-in" data-k="n" inputmode="numeric" autocomplete="off" aria-label="numerator"></span><span><input class="num ans-in" data-k="d" inputmode="numeric" autocomplete="off" aria-label="denominator"></span></span></div>${q.fr.w?'<p class="tip">Less than 1? Leave the whole box blank. A whole number? Just fill the whole box.</p>':''}`;
+  else if(q.f){const rest=q.f.map((f,j)=>placed.has(j)?'':`<label class="field">${f.lab?`<span class="lab">${f.lab}</span>`:''}${inp(q,j)}${f.unit?`<span class="unit">${f.unit}</span>`:''}</label>`).join('');if(rest)extra=`<div class="answers">${rest}</div>`;}
+  const ch=q.mc?`<div class="choices${q.row3?' row3':''}" role="group" aria-label="Answer choices">${q.mc.map((c,j)=>`<button class="choice" data-j="${j}">${c}</button>`).join('')}</div>`:'';
+  app.innerHTML=`<section class="band qband"><div class="qwrap">
+    <div class="qtop"><div><p class="qstop">${st.name}</p><ol class="gems" aria-label="Your progress this round">${gems()}</ol></div><button class="linkbtn" id="tomap">Back to the map</button></div>
+    <div class="panel qcard">
+      <p class="qnum">Question ${S.res.length+1} of ${ROUND}</p>
+      <div class="prompt">${p}</div>
+      ${q.fig?`<div class="qfig">${q.fig}</div>`:''}
+      ${eq?`<div class="eq">${eq}</div>`:''}
+      ${extra}${ch}
+      <div class="actions" id="acts">${q.mc?'':'<button class="btn" id="check">Check</button>'}${q.hint?'<button class="quiet" id="hintb">Show a hint</button>':''}</div>
+      <div class="hint" id="hintt" hidden></div>
+      <div class="fb" id="fb" role="status" aria-live="polite"></div>
+    </div></div></section>`;
+  const $=id=>document.getElementById(id);
+  $('tomap').onclick=()=>home();
+  if($('check'))$('check').onclick=check;
+  if($('hintb'))$('hintb').onclick=()=>{S.hint=true;$('hintt').innerHTML=q.hint;$('hintt').hidden=false;$('hintb').remove();};
+  app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.j,b));
+  const ins=[...app.querySelectorAll('.ans-in')];
+  ins.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(S.lock)nextQ();else check();}}));
+  if(ins[0]&&matchMedia('(min-width:700px)').matches)ins[0].focus();
+  window.scrollTo(0,0);
+}
+const pI=v=>{v=String(v).replace(/[,\s]/g,'');return /^\d+$/.test(v)?+v:NaN;};
+const pD=v=>{v=String(v).replace(/[\s$,]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(v)?parseFloat(v):NaN;};
+function fb(kind,html){const f=document.getElementById('fb');f.className='fb '+kind;f.innerHTML=html;}
+function check(){
+  if(S.lock)return;
+  const q=S.qs[S.res.length],ins=[...app.querySelectorAll('.ans-in')];
+  const empty=ins.filter(x=>!x.value.trim()).map(x=>x.dataset.k);
+  const wOnly=!!(q.fr&&q.fr.w)&&!empty.includes('w')&&empty.includes('n')&&empty.includes('d');
+  if(!wOnly&&empty.some(k=>k!=='w'||!q.fr)){fb('info','Fill in every box first.');return;}
+  let ok;
+  if(q.fr){
+    const get=k=>{const el=ins.find(x=>x.dataset.k===k);return el&&el.value.trim()!==''?pI(el.value):0;};
+    const w=get('w'),n=wOnly?0:get('n'),d=wOnly?1:get('d');
+    ok=[w,n,d].every(Number.isFinite)&&d>0&&(w*d+n)*q.fr.d===q.fr.n*d;
+    ins.forEach(x=>x.classList.toggle('wrong',!ok));
+  }else{
+    ok=true;
+    ins.forEach(x=>{const f=q.f[+x.dataset.k];const v=f.t==='dec'?pD(x.value):pI(x.value);const g=Number.isFinite(v)&&Math.abs(v-f.a)<1e-9;x.classList.toggle('wrong',!g);x.classList.toggle('right',g);if(!g)ok=false;});
+  }
+  resolve(ok);
+}
+function choose(j,b){
+  if(S.lock)return;
+  const q=S.qs[S.res.length],ok=j===q.a;
+  if(ok)b.classList.add('right');else{b.classList.add('wrong');b.disabled=true;}
+  resolve(ok);
+}
+function resolve(ok){
+  const q=S.qs[S.res.length];
+  if(ok){const xp=(S.tries===0&&!S.hint)?2:1;S.res.push({ok:true,xp});done(true,xp,q);return;}
+  S.tries++;
+  if(S.tries<2){
+    let h='<strong>Not quite.</strong> Try once more.';
+    if(q.hint&&!S.hint){S.hint=true;const hb=document.getElementById('hintb');if(hb)hb.remove();h+=` Hint: ${q.hint}`;}
+    fb('bad',h);return;
+  }
+  S.res.push({ok:false,xp:0});done(false,0,q);
+}
+function done(ok,xp,q){
+  S.lock=true;
+  app.querySelectorAll('.ans-in,.choice').forEach(x=>{x.disabled=true;});
+  if(!ok&&q.mc)app.querySelectorAll('.choice')[q.a].classList.add('right');
+  const c=document.getElementById('check');if(c)c.remove();
+  const hb=document.getElementById('hintb');if(hb)hb.remove();
+  fb(ok?'good':'bad',ok?`<strong>${pick(G.praise)}</strong> +${xp} XP${xp===1?' (2 XP when you get it on the first try with no hint)':''}`:`<strong>Here’s the answer:</strong> ${reveal(q)}${q.why?`<br>${q.why}`:''}`);
+  document.querySelector('.gems').innerHTML=gems();
+  saveRun();
+  const last=S.res.length>=ROUND;
+  document.getElementById('acts').insertAdjacentHTML('afterbegin',`<button class="btn" id="next">${last?'See my results':'Next question'}</button>`);
+  const nb=document.getElementById('next');nb.onclick=nextQ;nb.focus({preventScroll:true});
+}
+function nextQ(){if(S.res.length>=ROUND)results();else showQ();}
+function results(){
+  const i=S.i,score=S.res.filter(r=>r.ok).length,xp=S.res.reduce((a,r)=>a+r.xp,0),pass=score>=PASS;
+  const k=nk();if(!DB[k])DB[k]=[0,0,0,0,0,0];
+  const before=DB[k][i],L0=lvOf(before),first=pass&&before===0;
+  if(pass){DB[k][i]=Math.min(MAXXP,before+xp);sv('xp',DB);}
+  const after=DB[k][i],L1=lvOf(after);
+  delete RUNS[k];sv('runs',RUNS);
+  const lvUp=pass&&L1>L0,nextOpen=pass&&i<5;
+  const when=new Date().toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const resGems=gems();
+  S=null;
+  app.innerHTML=`<section class="band resband"><div class="wrap resgrid">
+    <div class="res-card">${cardHTML(i)}${lvUp?`<p class="lvup">${L0<0?'New card!':'Level up! Now '+LV[L1].n}</p>`:''}</div>
+    <div class="res-main">
+      <h1 class="h1s">${pass?(i===5&&first?G.endTitle:G.passTitle):'So close!'}</h1>
+      <p class="score">${score} of ${ROUND} correct</p>
+      <ol class="gems big" aria-hidden="true">${resGems}</ol>
+      ${pass?`<p>You banked <strong>${xp} XP</strong> on your ${G.stops[i].card.name} card.${after>=MAXXP?' It is at the top level!':''}</p>`:`<p>You need ${PASS} correct to pass. This round’s XP only counts when you pass, so give ${G.stops[i].short} another try!</p>`}
+      ${first?`<div class="reward">${i===5?G.ending:G.stops[i].reward}</div>`:''}
+      <div class="actions">${nextOpen?`<button class="btn" id="nextstop">Go to ${G.stops[i+1].short}</button>`:''}<button class="${nextOpen?'btn2':'btn'}" id="again">Play ${pass?'again for more XP':'again'}</button><button class="btn2" id="tomap">Back to the map</button></div>
+      ${!storageOK&&IDX.some(passed)?`<div class="reward savebox"><h3>Write down your save code!</h3><p class="code">${makeCode()}</p><p>This page forgets your progress when you leave. Next time, type your name and this code at the bottom of the map page.</p></div>`:''}
+      <div class="report panel"><h2 class="h3">Report for your teacher</h2><dl>
+        <div><dt>Name</dt><dd>${esc(player)}</dd></div>
+        <div><dt>${G.stopWord[0].toUpperCase()+G.stopWord.slice(1)}</dt><dd>${G.stops[i].short}</dd></div>
+        <div><dt>Score</dt><dd>${score} of ${ROUND} ${pass?'(passed)':'(not yet)'}</dd></div>
+        <div><dt>Card level</dt><dd>${L1>=0?LV[L1].n+', '+after+' XP':'Not earned yet'}</dd></div>
+        <div><dt>Finished</dt><dd>${when}</dd></div>
+        ${storageOK?'':`<div><dt>Save code</dt><dd>${IDX.some(passed)?makeCode():'None yet'}</dd></div>`}
+      </dl></div>
+    </div></div></section>`;
+  const $=id=>document.getElementById(id);
+  $('tomap').onclick=()=>home();
+  $('again').onclick=()=>startStop(i);
+  if($('nextstop'))$('nextstop').onclick=()=>startStop(i+1);
+  window.scrollTo(0,0);
+}
+function gate(){
+  const g=G.gate;
+  app.innerHTML=`<section class="band qband"><div class="qwrap">
+    <div class="qtop"><p class="qstop">${G.stops[5].name}</p><button class="linkbtn" id="tomap">Back to the map</button></div>
+    <div class="panel qcard gate">${g.intro}${G.board?`<div class="gateboard">${G.board(IDX.map(passed))}</div>`:''}
+    ${g.type==='code'?`<div class="row coderow"><input id="gatein" class="num codein" maxlength="${g.answer.length}" inputmode="numeric" autocomplete="off" aria-label="Door code"><button class="btn" id="gatego">Open the door</button></div>`:`<div class="choices" role="group" aria-label="Suspects">${g.options.map((o,j)=>`<button class="choice" data-j="${j}">${o}</button>`).join('')}</div>`}
+    <div class="fb" id="fb" role="status" aria-live="polite"></div></div></div></section>`;
+  const $=id=>document.getElementById(id);
+  $('tomap').onclick=()=>home();
+  const win=()=>{GATES[nk()]=1;sv('gates',GATES);fb('good',g.right+' <button class="btn" id="gstart">Start the final round</button>');$('gstart').onclick=()=>startStop(5);};
+  if(g.type==='code'){
+    const tryIt=()=>{const v=$('gatein').value.replace(/\D/g,'');if(v===g.answer)win();else fb('bad',g.wrong);};
+    $('gatego').onclick=tryIt;$('gatein').addEventListener('keydown',e=>{if(e.key==='Enter')tryIt();});$('gatein').focus();
+  }else app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(+b.dataset.j===g.answer){b.classList.add('right');app.querySelectorAll('.choice').forEach(x=>x.disabled=true);win();}else{b.classList.add('wrong');fb('bad',g.wrong);}});
+}
+function boot(){
+  if(!RUN){home();return;}
+  app.innerHTML='<section class="band"><div class="wrap"><h1 class="h1s">Loading your progress…</h1><p>Checking your Google account.</p></div></section>';
+  RUN.withSuccessHandler(r=>{
+    if(r&&r.ok){CLOUD=true;storageOK=true;cloudEmail=r.email;if(r.name)player=r.name;
+      DB.cloud=(r.xp||[]).map(x=>Number(x)||0).concat([0,0,0,0,0,0]).slice(0,6);if(r.gate)GATES.cloud=1;cloudState='Progress saves to your Google account.';}
+    home();
+  }).withFailureHandler(()=>home()).loadProgress(G.title);
+}
+boot();
+}
+
+</script>
+</body></html>
